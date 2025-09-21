@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Modern Geri Sayım + Emoji + Liste Gizle</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+
+    body {
+        font-family: 'Montserrat', sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        color: white;
+        transition: background 3s linear;
+        background: linear-gradient(270deg, #ff6b6b, #54a0ff, #1dd1a1, #ff9ff3);
+        background-size: 800% 800%;
+        animation: gradientSlide 20s ease infinite;
+    }
+
+    @keyframes gradientSlide {
+        0%{background-position:0% 50%}
+        50%{background-position:100% 50%}
+        100%{background-position:0% 50%}
+    }
+
+    .urls {
+        display: flex;
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    .urls a {
+        text-decoration: none;
+        color: white;
+        background: rgba(0,0,0,0.4);
+        padding: 8px 15px;
+        border-radius: 10px;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+
+    .urls a:hover {
+        background: rgba(255,255,255,0.2);
+        transform: scale(1.1);
+    }
+
+    .container {
+        background: rgba(0,0,0,0.5);
+        padding: 30px 50px;
+        border-radius: 25px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+    }
+
+    input, button {
+        padding: 12px 20px;
+        margin: 5px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+    }
+
+    button {
+        cursor: pointer;
+        background-color: #ffffff33;
+        color: white;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+
+    button:hover {
+        background-color: #ffffff66;
+        transform: scale(1.05);
+    }
+
+    .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        margin-top: 20px;
+    }
+
+    .list-header h3 {
+        margin: 0;
+    }
+
+    .list-header span {
+        font-size: 24px;
+        user-select: none;
+        transition: transform 0.3s;
+    }
+
+    .list-header span:hover {
+        transform: scale(1.2);
+    }
+
+    ul { 
+        list-style-type: none; 
+        padding: 0; 
+        margin-top: 10px; 
+        width: 100%; 
+        transition: max-height 0.5s ease;
+        overflow: hidden;
+    }
+
+    li {
+        margin: 10px 0;
+        font-size: 16px;
+        background: rgba(255,255,255,0.1);
+        padding: 12px 15px;
+        border-radius: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background 0.3s;
+    }
+
+    li:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+    li button {
+        background-color: #ff4d6d;
+        color: white;
+        border-radius: 10px;
+        padding: 5px 10px;
+        font-size: 14px;
+        margin-left: 10px;
+    }
+
+    li button:hover {
+        background-color: #ff758c;
+        transform: scale(1.1);
+    }
+
+    .countdown-display {
+        margin: 30px 0;
+        font-size: 36px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="urls">
+    <a href="https://www.youtube.com" target="_blank">YouTube</a>
+    <a href="https://www.google.com" target="_blank">Google</a>
+    <a href="https://www.discord.com" target="_blank">Discord</a>
+</div>
+
+<div class="countdown-display" id="mainCountdown">
+    Geri Sayım Burada 📱
+</div>
+
+<div class="container">
+    <input type="text" id="textInput" placeholder="Bir şey yaz...">
+    <input type="date" id="dateInput">
+    <button onclick="saveCountdown()">Kaydet</button>
+
+    <div class="list-header" onclick="toggleList()">
+        <h3>Kaydedilenler</h3>
+        <span id="toggleIcon">🔽</span>
+    </div>
+    <ul id="savedTexts"></ul>
+    <button onclick="clearAll()" style="margin-top:10px;">Tümünü Sil</button>
+</div>
+
+<script>
+    const emojiMap = {
+        "köpek": "🐶",
+        "kedi": "🐱",
+        "iPhone": "📱",
+        "pizza": "🍕",
+        "elma": "🍎",
+        "araba": "🚗",
+        "kalp": "❤️"
+    };
+
+    let mainCountdownTarget = null;
+    let mainText = "";
+    let mainEmoji = "";
+
+    function getRemainingTime(target) {
+        const now = new Date();
+        let diff = target - now;
+        if (diff < 0) diff = 0;
+
+        const days = Math.floor(diff / (1000*60*60*24));
+        diff -= days * (1000*60*60*24);
+
+        const hours = Math.floor(diff / (1000*60*60));
+        diff -= hours * (1000*60*60);
+
+        const minutes = Math.floor(diff / (1000*60));
+        diff -= minutes * (1000*60);
+
+        const seconds = Math.floor(diff / 1000);
+
+        return {days, hours, minutes, seconds};
+    }
+
+    function updateMainCountdown() {
+        if (!mainCountdownTarget) return;
+        const t = getRemainingTime(mainCountdownTarget);
+        document.getElementById('mainCountdown').innerText = `${mainText} ${mainEmoji} - ${t.days}g ${t.hours}s ${t.minutes}dk ${t.seconds}sn`;
+    }
+
+    setInterval(updateMainCountdown, 1000);
+
+    function saveCountdown() {
+        const textInput = document.getElementById('textInput').value.trim();
+        const dateInput = document.getElementById('dateInput').value;
+        if (!textInput || !dateInput) {
+            alert("Hem yazı hem tarih gir!");
+            return;
+        }
+
+        const targetTime = new Date(dateInput + "T00:00:00");
+
+        // Emoji belirleme
+        let emoji = "";
+        for (const key in emojiMap) {
+            if (textInput.toLowerCase().includes(key.toLowerCase())) {
+                emoji = emojiMap[key];
+                break;
+            }
+        }
+
+        // Main countdown ayarla
+        mainCountdownTarget = targetTime;
+        mainText = textInput;
+        mainEmoji = emoji;
+
+        const li = document.createElement('li');
+
+        function updateItemCountdown() {
+            const t = getRemainingTime(targetTime);
+            li.innerText = `${textInput} ${emoji} - ${t.days}g ${t.hours}s ${t.minutes}dk ${t.seconds}sn`;
+        }
+
+        updateItemCountdown();
+        const interval = setInterval(() => {
+            updateItemCountdown();
+            if (targetTime - new Date() <= 0) clearInterval(interval);
+        }, 1000);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.innerText = "Sil";
+        deleteBtn.onclick = () => { clearInterval(interval); li.remove(); };
+
+        li.appendChild(deleteBtn);
+        document.getElementById('savedTexts').appendChild(li);
+
+        document.getElementById('textInput').value = "";
+        document.getElementById('dateInput').value = "";
+    }
+
+    function toggleList() {
+        const list = document.getElementById('savedTexts');
+        const icon = document.getElementById('toggleIcon');
+        if(list.style.maxHeight && list.style.maxHeight !== "0px") {
+            list.style.maxHeight = "0";
+            icon.innerText = "🔼";
+        } else {
+            list.style.maxHeight = list.scrollHeight + "px";
+            icon.innerText = "🔽";
+        }
+    }
+
+    function clearAll() {
+        document.getElementById('savedTexts').innerHTML = "";
+    }
+
+    // Başlangıçta liste açık
+    document.getElementById('savedTexts').style.maxHeight = "500px";
+</script>
+
+</body>
+</html>
+
+
+
